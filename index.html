@@ -137,7 +137,7 @@ a{color:#cdeb3b}a:hover{color:#fff}
 <div><h1 class="d" style="font-size: 32px">Datos y pago</h1><p style="margin: 6px 0 0; color: #c3cbbd">{{ ev.name }}, {{ ev.when }}. {{ selText }}</p></div>
 <p style="margin: 0; padding: 10px 14px; border: 1px solid #cdeb3b; border-radius: 8px">Te guardamos los lugares por <strong>{{ clock }}</strong></p>
 <div class="p"><div style="display: flex; gap: 12px"><span style="flex: 1">Entradas ({{ nSel }})</span><span>{{ sub }}</span></div>
-<sc-if value="{{ hasFee }}"><div style="display: flex; gap: 12px; margin-top: 6px"><span style="flex: 1">Cargo por servicio ({{ fee }}%)</span><span>{{ feeT }}</span></div></sc-if>
+<sc-if value="{{ hasFee }}"><div style="display: flex; gap: 12px; margin-top: 6px"><span style="flex: 1">Cargo por servicio ({{ fee }}%, a modo de ejemplo)</span><span>{{ feeT }}</span></div></sc-if>
 <div style="display: flex; align-items: baseline; gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #4a5548"><strong style="flex: 1">Total</strong><span class="d" style="font-size: 28px">{{ total }}</span></div></div>
 <p style="margin: 0; color: #c3cbbd">Compra a nombre de {{ name }}. Las entradas van al WhatsApp {{ phone }}.</p>
 <div style="display: flex; flex-direction: column; gap: 8px">
@@ -360,7 +360,7 @@ a{color:#cdeb3b}a:hover{color:#fff}
 <button class="b" onClick="{{ nsAdd }}" disabled="{{ nsOff }}">Agregar sector</button><p style="margin: 0; font-size: 15px" aria-live="polite">{{ nsMsg }}</p></div>
 <div class="p" style="flex: 1 1 320px"><h2 class="d" style="font-size: 20px; margin-bottom: 8px">Medios de pago</h2><sc-for list="{{ cfgM }}" as="c"><div style="display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #e1e5dd"><span style="flex: 1">{{ c.n }}</span><button class="o" onClick="{{ c.tog }}" style="width: 108px; padding: 0">{{ c.st }}</button></div></sc-for><div style="display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid #e1e5dd"><span style="flex: 1">Máximo por compra</span><button class="o" aria-label="Menos" onClick="{{ mLess }}">−</button><strong>{{ max }}</strong><button class="o" aria-label="Más" onClick="{{ mMore }}">+</button></div></div>
 <div class="p" style="flex: 1 1 320px"><h2 class="d" style="font-size: 20px; margin-bottom: 8px">Módulos opcionales</h2><sc-for list="{{ mods }}" as="c"><div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #e1e5dd"><div style="flex: 1"><strong>{{ c.n }}</strong><br><span style="font-size: 15px">{{ c.d }}</span></div><button class="o" onClick="{{ c.tog }}" style="width: 108px; padding: 0">{{ c.st }}</button></div></sc-for></div>
-<div class="p" style="flex: 1 1 320px"><h2 class="d" style="font-size: 20px; margin-bottom: 8px">Cargo por servicio</h2><div style="display: flex; align-items: center; gap: 12px; padding: 8px 0"><span style="flex: 1">Porcentaje sobre el total</span><button class="o" aria-label="Menos" onClick="{{ fLess }}">−</button><strong>{{ fee }}%</strong><button class="o" aria-label="Más" onClick="{{ fMore }}">+</button></div><span>Quién lo paga</span><div style="display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px"><sc-for list="{{ payers }}" as="t"><button class="o" onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="background: {{ t.bg }}; color: {{ t.fg }}">{{ t.t }}</button></sc-for></div><p style="margin: 0; padding: 12px; background: #edf0ea; border-radius: 8px">{{ feeEx }}</p><p style="margin: 12px 0 0; font-size: 15px">Los cambios valen para las ventas nuevas y se ven al instante en la vista del público.</p></div>
+<div class="p" style="flex: 1 1 320px"><h2 class="d" style="font-size: 20px; margin-bottom: 8px">Cargo por servicio</h2><div style="display: flex; align-items: center; gap: 12px; padding: 8px 0"><span style="flex: 1">Porcentaje sobre el total, a modo de ejemplo</span><button class="o" aria-label="Menos" onClick="{{ fLess }}">−</button><strong>{{ fee }}%</strong><button class="o" aria-label="Más" onClick="{{ fMore }}">+</button></div><span>Quién lo paga</span><div style="display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px"><sc-for list="{{ payers }}" as="t"><button class="o" onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="background: {{ t.bg }}; color: {{ t.fg }}">{{ t.t }}</button></sc-for></div><p style="margin: 0; padding: 12px; background: #edf0ea; border-radius: 8px">{{ feeEx }}</p><p style="margin: 12px 0 0; font-size: 15px">Los cambios valen para las ventas nuevas y se ven al instante en la vista del público.</p></div>
 </div>
 </sc-if>
 </sc-if>
@@ -431,7 +431,7 @@ function seed() {
       if (R() < (SEC[s].kind ? e.fill * 0.6 : e.fill)) {
         const x = R(); const m = x < 0.6 ? 'mp' : x < 0.82 ? 'tr' : 'ef'; const paid = m === 'mp' || (R() < 0.6 || m === 'tr');
         const u = paid && R() < e.used;
-        out.push({ id: id++, ev: e.id, sec: s, m, paid, price: base(e, s), fee: Math.round(base(e, s) * 0.05), fb: true, name: NOM[Math.floor(R() * 10)] + ' ' + APE[Math.floor(R() * 12)], seats: Array.from({ length: n }, (_, k) => ({ r, i: i + k, used: u ? '19:' + (10 + Math.floor(R() * 14)) : '' })) });
+        out.push({ id: id++, ev: e.id, sec: s, m, paid, price: base(e, s), fee: Math.round(base(e, s) * 0.1), fb: true, name: NOM[Math.floor(R() * 10)] + ' ' + APE[Math.floor(R() * 12)], seats: Array.from({ length: n }, (_, k) => ({ r, i: i + k, used: u ? '19:' + (10 + Math.floor(R() * 14)) : '' })) });
       }
       i += n;
     } } });
@@ -497,7 +497,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     const prices = {}; EV.forEach((e) => { prices[e.id] = { norte: e.lat, sur: e.lat, este: e.cab, oeste: e.cab, mesas: base(e, 'mesas') }; });
-    this.state = { scr: 'home', q: '', mon: '', ev: 1, sec: 'sur', sel: [], nsN: '', nsK: 'mesa', nsC: '10', nsP: '30000', nsMsg: '', mol: true, fac: true, facT: 'cf', cuit: '', facS: true, facId: 0, user: false, next: '', dni: '30000000', email: 'juan@ejemplo.com', cod: '', codErr: '', agree: false, fee: 5, fb: true, sent: {}, waK: '', waP: '', arr: '', arrR: null, polFrom: 'home', name: 'Juan Pérez', phone: '11 5555 0100', met: 'mp', left: 600, orders: seed(), last: null, aev: 1, tab: 'v', cName: '', cReason: 'Sponsor', cSec: 'norte', cQty: 2, prices, off: {}, mets: { mp: true, tr: true, ef: true }, max: 6, scan: null, dq: '' };
+    this.state = { scr: 'home', q: '', mon: '', ev: 1, sec: 'sur', sel: [], nsN: '', nsK: 'mesa', nsC: '10', nsP: '30000', nsMsg: '', mol: true, fac: true, facT: 'cf', cuit: '', facS: true, facId: 0, user: false, next: '', dni: '30000000', email: 'juan@ejemplo.com', cod: '', codErr: '', agree: false, fee: 10, fb: true, sent: {}, waK: '', waP: '', arr: '', arrR: null, polFrom: 'home', name: 'Juan Pérez', phone: '11 5555 0100', met: 'mp', left: 600, orders: seed(), last: null, aev: 1, tab: 'v', cName: '', cReason: 'Sponsor', cSec: 'norte', cQty: 2, prices, off: {}, mets: { mp: true, tr: true, ef: true }, max: 6, scan: null, dq: '' };
   }
   componentDidMount() { this.tm = setInterval(() => { if (['pay', 'mp', 'trans', 'reg', 'ver'].includes(this.state.scr) && this.state.sel.length) { if (this.state.left <= 1) this.setState({ scr: 'event', sel: [], left: 600 }); else this.setState({ left: this.state.left - 1 }); } }, 1000); }
   componentWillUnmount() { clearInterval(this.tm); }
@@ -539,7 +539,7 @@ class Component extends DCLogic {
     const evOf = (o) => EV.find((x) => x.id === o.ev);
     const waText = (o, x, code) => 'Tu entrada para ' + evOf(o).name + '\n' + evOf(o).when + '\n' + SEC[o.sec].n + (x ? ', ' + spot(o.sec, x) : '') + '\nCódigo: ' + code + '\nMostrá este QR en la puerta.';
     const bo = S.orders.find((o) => o.id === S.facId && o.fac);
-    const polFee = S.fb && S.fee ? 'Cargo por servicio del ' + S.fee + '% sobre el total.' : 'Sin cargo por servicio para el comprador.';
+    const polFee = S.fb && S.fee ? 'Cargo por servicio del ' + S.fee + '% sobre el total, a modo de ejemplo.' : 'Sin cargo por servicio para el comprador.';
     const after = () => this.go(S.next === 'mine' ? 'mine' : 'pay', { user: true, cod: '', codErr: '' }); const m0 = mine[0] || { m: 'mp', paid: true };
     const All = S.orders.filter((o) => o.ev === S.aev), A = All.filter((o) => !o.ref), cnt = (l) => l.reduce((a, o) => a + o.seats.length, 0);
     const comps = A.filter((o) => o.m === 'co'), paidSales = A.filter((o) => o.paid && o.m !== 'co'), at = this.taken(S.aev);
@@ -561,7 +561,7 @@ class Component extends DCLogic {
       accText: S.user ? 'Mis entradas' : 'Ingresar', account: () => (S.user ? this.go('mine') : this.go('reg', { next: 'mine' })), goMine: () => this.go('mine'),
       dni: S.dni, setDni: (x) => this.setState({ dni: x.target.value }), email: S.email, setEmail: (x) => this.setState({ email: x.target.value }), regOff: !(S.name.trim() && S.dni.trim() && S.email.includes('@') && S.phone.trim()),
       sendCode: () => this.go('ver', { cod: '', codErr: '' }), backReg: () => this.go('reg'), login: after, cod: S.cod, setCod: (x) => this.setState({ cod: x.target.value, codErr: '' }), codErr: S.codErr, verify: () => (S.cod.trim() === '4829' ? after() : this.setState({ codErr: 'El código no coincide. Probá con 4829.' })),
-      sub: money(sub), feeT: money(feeT), hasFee: feeT > 0, fee: S.fee, nSel: S.sel.length, feeNote: feeT ? 'Incluye ' + money(feeT) + ' de cargo por servicio (' + S.fee + '%)' : 'Sin cargo por servicio', polFee,
+      sub: money(sub), feeT: money(feeT), hasFee: feeT > 0, fee: S.fee, nSel: S.sel.length, feeNote: feeT ? 'Incluye ' + money(feeT) + ' de cargo por servicio (' + S.fee + '%, a modo de ejemplo)' : 'Sin cargo por servicio', polFee,
       agree: S.agree, agBg: S.agree ? '#cdeb3b' : 'transparent', agT: S.agree ? '✓' : '', setAgree: set({ agree: !S.agree }), noAgree: !S.agree,
       goPol: () => this.go('pol', { polFrom: S.scr === 'pol' ? S.polFrom : S.scr }), polBack: () => this.go(S.polFrom), goArr: () => this.go('arr', { arrR: null }),
       arr: S.arr, setArr: (x) => this.setState({ arr: x.target.value, arrR: null }), hasArr: !!S.arrR, arrT: S.arrR && S.arrR[0], arrD: S.arrR && S.arrR[1],
@@ -601,7 +601,7 @@ class Component extends DCLogic {
       toDoor: () => this.go('door', { aev: S.ev, scan: null }), toAdmin: () => this.go('admin', { aev: S.ev, tab: 'v' }),
       evTabs: EV.map((x) => ({ t: x.short, ...chip(S.aev === x.id), go: set({ aev: x.id, scan: null }) })), aName: EV.find((x) => x.id === S.aev).name,
       tabs: [['v', 'Ventas'], ['c', 'Cortesías'], ['s', 'Configuración']].map(([k, t]) => ({ t, ...chip(S.tab === k), go: set({ tab: k }) })), tabV: S.tab === 'v', tabC: S.tab === 'c', tabS: S.tab === 's',
-      kpis: [['Lugares ocupados', cnt(A) + ' de ' + cap], ['Para el club', money(paidSales.reduce((a, o) => a + o.seats.length * (o.price - (o.fb ? 0 : o.fee)), 0))], ['Cargo por servicio', money(paidSales.reduce((a, o) => a + o.seats.length * o.fee, 0))], ['Por cobrar', money(A.filter((o) => !o.paid).reduce((a, o) => a + tot(o), 0))], ['Cortesías', cUsed]].map(([l, v]) => ({ l, v })),
+      kpis: [['Lugares ocupados', cnt(A) + ' de ' + cap], ['Para el club', money(paidSales.reduce((a, o) => a + o.seats.length * (o.price - (o.fb ? 0 : o.fee)), 0))], ['Cargo por servicio (ejemplo)', money(paidSales.reduce((a, o) => a + o.seats.length * o.fee, 0))], ['Por cobrar', money(A.filter((o) => !o.paid).reduce((a, o) => a + tot(o), 0))], ['Cortesías', cUsed]].map(([l, v]) => ({ l, v })),
       occ: KEYS.map((k) => { const c = SEC[k].c * SEC[k].r, n = cnt(A.filter((o) => o.sec === k)); return { n: SEC[k].n, w: (n / c) * 100 + '%', v: n + '/' + c }; }),
       sales: All.map((o) => ({ name: o.name, seats: seatsTxt(o), m: MET[o.m], tot: money(tot(o)), ok: o.paid || !!o.ref, pend: !o.paid && !o.ref, st: o.ref ? 'Devuelta' : o.seats.every((x) => x.used) ? 'Ingresó' : 'Pagada', confirm: () => this.patch(o.id, (p) => ({ ...p, paid: true })) })).map((x, n) => ({ ...x, n })).sort((a, b) => (b.pend - a.pend) || a.n - b.n).slice(0, 14),
       cName: S.cName, setCName: (x) => this.setState({ cName: x.target.value }), reasons: ['Sponsor', 'Prensa', 'Jugador', 'Club'].map((t) => ({ t, ...chip(S.cReason === t), go: set({ cReason: t }) })), cSecs: KEYS.map((k) => ({ t: SEC[k].n, ...chip(S.cSec === k), go: set({ cSec: k }) })),
