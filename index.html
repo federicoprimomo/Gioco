@@ -24,6 +24,7 @@ a{color:#cdeb3b}a:hover{color:#fff}
 .t{width:100%;min-width:640px;border-collapse:separate;border-spacing:0;font-size:15px}
 .t th,.t td{text-align:left;padding:11px 8px;border-bottom:1px solid #e1e5dd}
 .t tbody tr:last-child td{border-bottom:0}
+@media(min-width:760px){.vw{position:sticky;top:16px}}
 @media(max-width:480px){.wm span{display:none}}
 .lt{color-scheme:light}</style></head><body>
 <div id="app"></div><template id="tpl"><div class="g" style="min-height: 100%; background: #0a0d0a; color: #f3f6ee; font: 16px/1.5 Figtree, system-ui, sans-serif">
@@ -97,7 +98,7 @@ a{color:#cdeb3b}a:hover{color:#fff}
 <sc-if value="{{ isMesa }}"><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ mesas }}" as="b"><button onClick="{{ b.go }}" disabled="{{ b.taken }}" aria-label="{{ b.label }}" aria-pressed="{{ b.on }}" style="border: 0; border-radius: 10px; padding: 4px 0 8px; opacity: 1; background: {{ b.bg }}; color: {{ b.fg }}"><svg viewBox="0 0 60 60" aria-hidden="true" style="display: block; width: 58px; max-width: 90%; margin: 0 auto"><path d="M23 3h14v8H23zM23 49h14v8H23zM3 23h8v14H3zM49 23h8v14h-8z" fill="currentColor" opacity=".55"></path><circle cx="30" cy="30" r="16" fill="currentColor"></circle></svg><strong style="font-size: 14px">Mesa {{ b.n }}</strong></button></sc-for></div></sc-if>
 <sc-if value="{{ isGral }}"><div class="p" style="display: flex; align-items: center; gap: 12px"><span style="flex: 1">Cantidad de lugares</span><button class="o" aria-label="Menos lugares" onClick="{{ gLess }}">−</button><strong style="font-size: 20px">{{ gQty }}</strong><button class="o" aria-label="Más lugares" onClick="{{ gMore }}">+</button></div></sc-if>
 </section>
-<section style="flex: 1.3 1 340px">
+<section class="vw" style="flex: 1.3 1 340px">
 <h2 class="d" style="font-size: 22px; margin-bottom: 10px">Así se ve desde {{ viewName }}</h2>
 <sc-if value="{{ hasSides }}"><div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px"><sc-for list="{{ sides }}" as="t"><button class="o" onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="background: {{ t.bg }}; color: {{ t.fg }}">{{ t.t }}</button></sc-for></div></sc-if>
 <sc-if value="{{ noView }}"><div style="aspect-ratio: 16 / 9; border-radius: 12px; border: 2px dashed #4a5548; display: grid; place-items: center; text-align: center; padding: 20px; color: #c3cbbd">Acá va la foto tomada desde este sector</div></sc-if>
@@ -444,9 +445,9 @@ function seatPos(s, r, i) {
   return [-(12.4 + r), -(i - m) * 1.35, z];
 }
 function view(sec, side, t) {
-  const fon = side === 'fon', own = sec === 'gris' || sec === 'morado' ? '' : fon ? 'este' : 'sur', r = sec === 'rojo' ? 1 : 4, i = fon ? 4 : 8;
-  const cam = sec === 'gris' ? [0.6, -14.8, 5.5] : sec === 'morado' ? [20.5, (t - 2.5) * 2.4, 7.4] : seatPos(own, r, i); const lat = sec === 'gris' || own === 'sur';
-  const f = sec === 'gris' ? 520 : sec === 'morado' ? 880 : lat ? (r === 1 ? 350 : 440) : r === 1 ? 560 : 690; const tg = [lat ? cam[0] * 0.25 : 0, lat ? 0 : cam[1] * 0.3, 0.6];
+  const fon = side === 'fon', own = sec === 'gris' || sec === 'morado' || sec === 'naranja' ? '' : fon ? 'este' : 'sur', r = sec === 'rojo' ? 1 : 4, i = fon ? 4 : 8;
+  const cam = sec === 'gris' ? [0.6, -14.8, 5.5] : sec === 'morado' ? [20.5, (t - 2.5) * 2.4, 7.4] : sec === 'naranja' ? [19.4, (t - 2.5) * 1.9, 5.2] : seatPos(own, r, i); const lat = sec === 'gris' || own === 'sur';
+  const f = sec === 'gris' ? 520 : sec === 'morado' ? 880 : sec === 'naranja' ? 820 : lat ? (r === 1 ? 350 : 440) : r === 1 ? 560 : 690; const tg = [lat ? cam[0] * 0.25 : 0, lat ? 0 : cam[1] * 0.3, 0.6];
   let F = tg.map((v, k) => v - cam[k]); const L = Math.hypot(...F); F = F.map((v) => v / L);
   const h = Math.hypot(F[0], F[1]); const Rt = [F[1] / h, -F[0] / h, 0];
   const U = [Rt[1] * F[2], -Rt[0] * F[2], Rt[0] * F[1] - Rt[1] * F[0]];
@@ -578,12 +579,12 @@ class Component extends DCLogic {
       mesas: C.kind !== 'mesa' ? [] : Array.from({ length: C.r }, (_, r) => { const tk = isOff(S.ev, S.sec) || !freeTable(taken, S.sec, r), on = S.sel.some((x) => x.s === S.sec && x.r === r); return { n: r + 1, taken: tk, on, label: 'Mesa ' + (r + 1) + (tk ? ', ocupada' : ''), bg: on ? '#cdeb3b' : tk ? '#1b211b' : '#e4e9de', fg: tk ? '#7d897b' : '#0a0d0a', go: () => this.setState({ sel: on ? S.sel.filter((x) => !(x.s === S.sec && x.r === r)) : units(S.sel) >= S.max ? S.sel : [...S.sel, ...Array.from({ length: C.c }, (_, i) => ({ s: S.sec, r, i }))] }) }; }),
       gQty: S.sel.filter((x) => x.s === S.sec).length, gLess: () => { const k = S.sel.map((x) => x.s).lastIndexOf(S.sec); if (k >= 0) this.setState({ sel: S.sel.filter((_, j) => j !== k) }); },
       gMore: () => { if (units(S.sel) >= S.max || isOff(S.ev, S.sec)) return; for (let i = 0; i < C.c; i++) if (!taken.has(S.sec + '0-' + i) && !S.sel.some((x) => x.s === S.sec && x.i === i)) return this.setState({ sel: [...S.sel, { s: S.sec, r: 0, i }] }); },
-      hasFoto: foto, hasView: !isX(S.sec) && S.sec !== 'naranja' && !foto, noView: isX(S.sec) || S.sec === 'naranja', hasSides: S.sec === 'rojo' || S.sec === 'azul', sides: [['lat', 'Desde el lateral'], ['fon', 'Desde el fondo']].map(([k, t]) => ({ t, ...chip(S.side === k, true), go: set({ side: k }) })),
+      hasFoto: foto, hasView: !isX(S.sec) && !foto, noView: isX(S.sec), hasSides: S.sec === 'rojo' || S.sec === 'azul', sides: [['lat', 'Desde el lateral'], ['fon', 'Desde el fondo']].map(([k, t]) => ({ t, ...chip(S.side === k, true), go: set({ side: k }) })),
       nsN: S.nsN, setNsN: (x) => this.setState({ nsN: x.target.value, nsMsg: '' }), nsC: S.nsC, setNsC: (x) => this.setState({ nsC: x.target.value.replace(/\D/g, '') }), nsP: S.nsP, setNsP: (x) => this.setState({ nsP: x.target.value.replace(/\D/g, '') }), nsMsg: S.nsMsg,
       nsKinds: [['mesa', 'Mesas de 4'], ['gral', 'Sin numerar']].map(([k, t]) => ({ t, ...chip(S.nsK === k), go: set({ nsK: k }) })), nsCL: S.nsK === 'mesa' ? 'Cantidad de mesas' : 'Capacidad', nsOff: !S.nsN.trim() || !Number(S.nsC) || !S.nsP,
       nsAdd: () => { const k = 'z' + KEYS.length + '_', q = Math.min(Number(S.nsC), S.nsK === 'mesa' ? 60 : 2000); SEC[k] = S.nsK === 'mesa' ? { n: S.nsN.trim(), c: 4, r: q, kind: 'mesa' } : { n: S.nsN.trim(), c: q, r: 1, kind: 'gral' }; KEYS.push(k); const prices = {}; Object.keys(S.prices).forEach((e) => { prices[e] = { ...S.prices[e], [k]: Number(S.nsP) }; }); this.setState({ prices, nsN: '', nsMsg: 'Listo, "' + SEC[k].n + '" ya aparece en la vista del público.' }); },
       sectors: KEYS.map((k) => { const off = isOff(S.ev, k), on = S.sec === k, me = SEC[k].kind === 'mesa', fr = freeIn(taken, S.ev, k), pr = S.prices[S.ev][k]; return { name: SEC[k].n, d: SEC[k].d || (me ? 'Mesas de ' + SEC[k].c : 'Sin numerar'), c: colOf(k), on, off, bd: on ? '#fff' : 'transparent', price: off ? 'Cerrado' : money(me ? pr * SEC[k].c : pr), free: off ? '' : !fr ? 'Agotado' : me ? fr / SEC[k].c + (fr === SEC[k].c ? ' mesa libre' : ' mesas libres') : fr + (fr === 1 ? ' libre' : ' libres'), go: set({ sec: k }) }; }),
-      v: S.scr === 'event' && !isX(S.sec) && S.sec !== 'naranja' && !foto ? view(S.sec, S.side, vp.r) : {}, viewName: C.kind === 'mesa' && lastSel ? 'la mesa ' + (vp.r + 1) : isX(S.sec) ? C.n : 'el ' + C.n.toLowerCase(),
+      v: S.scr === 'event' && !isX(S.sec) && !foto ? view(S.sec, S.side, vp.r) : {}, viewName: C.kind === 'mesa' && lastSel ? 'la mesa ' + (vp.r + 1) : isX(S.sec) ? C.n : 'el ' + C.n.toLowerCase(),
       hasSel: S.sel.length > 0, noSel: !S.sel.length, selText: [...new Set(S.sel.map((x) => x.s))].map((s) => group(s, S.sel.filter((x) => x.s === s))).join('. '), total: money(total),
       goPay: () => this.go(S.user ? 'pay' : 'reg', { left: 600, next: 'pay' }), backSeats: () => this.go('event'), clock: Math.floor(S.left / 60) + ':' + String(S.left % 60).padStart(2, '0'),
       name: S.name, setName: (x) => this.setState({ name: x.target.value }), phone: S.phone, setPhone: (x) => this.setState({ phone: x.target.value }),
